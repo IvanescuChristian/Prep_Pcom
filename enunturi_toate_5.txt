@@ -1,0 +1,204 @@
+================================================================================
+   TOATE CELE 5 SUBIECTE - ENUNTURI + REZOLVARI COMPLETE
+   Partial PCom - Laboratoarele 5, 6, 7, 8, 9
+================================================================================
+
+
+================================================================================
+SUBIECTUL 1 (Lab 5 - UDP Fereastra Glisanta)
+================================================================================
+
+ENUNT:
+------
+Sa se implementeze o aplicatie client-server folosind UDP, pentru transferul
+unui fisier. In aceasta aplicatie:
+
+1. Clientul va citi un fisier binar local (file.bin), va imparti datele in
+   structuri de tip seq_udp si le va introduce pe toate intr-o structura de
+   coada (pusa la dispozitie prin queue.h);
+2. Se cunoaste capacitatea retelei: latime de banda de 10 Mbps si latenta
+   de 5ms per link. Dimensiunea maxima a unei datagrame este 1500 bytes.
+   Clientul trebuie sa calculeze si sa foloseasca dimensiunea optima a
+   ferestrei;
+3. Clientul va extrage si va trimite initial primele W pachete. Pentru
+   fiecare raspuns (ACK) primit de la server, clientul va extrage un nou
+   pachet din coada si il va trimite, mentinand W pachete "in-flight";
+4. Serverul va raspunde fiecarui pachet primit trimitand inapoi un ACK
+   (datagrama UDP continand doar un int cu valoarea 0);
+5. Serverul va scrie datele primite intr-un fisier local (received_file.bin);
+6. Serverul va asculta pe toate adresele IP si va fi pornit cu: ./server
+7. Clientul va fi pornit cu: ./client
+
+Atentie! Implementarea trebuie sa foloseasca in mod corect API-ul pentru
+socketi UDP si structura de coada din schelet.
+
+Un exemplu de rulare:
+[Server] PORNESTE
+[Client] PORNESTE
+[Client] Trimite window_size=4 pachete initiale
+[Client] Primeste ACK, trimite pachet nou
+...
+[Client] Fisier trimis complet
+[Server] Fisier primit si salvat
+
+================================================================================
+SUBIECTUL 2 (Lab 6 - Retransmisie UDP cu Go-Back-N / Stop-and-Wait)
+================================================================================
+
+ENUNT:
+------
+Sa se implementeze o aplicatie client-server folosind UDP, pentru simularea
+unei aplicatii bancare simple. In aceasta aplicatie:
+
+0. Se va folosi un protocol de tipul START-STOP (cu confirmarea fiecarui
+   mesaj) pentru a asigura controlul fluxului si retransmiterea mesajelor
+   corupte/pierdute;
+1. Serverul va permite lucrul cu un numar oarecare de clienti, care pot
+   trimite oricand comenzi pentru care vor vizualiza un mesaj de confirmare;
+2. Clientii vor fi identificati prin portul sursa (aleator) alocat socketului;
+3. Fiecare client va avea initial un sold egal cu 100 de unitati monetare si
+   i se va asocia o stare (conectat/deconectat);
+4. Serverul va asculta pe toate adresele IP si va fi pornit cu:
+   ./server PORT_ASCULTARE
+5. Clientul va fi pornit cu: ./client IP_SERVER PORT_SERVER
+6. La pornire, fiecare client va afisa ID-ul sau (portul sursa);
+7. Toti clientii se vor inchide daca serverul se deconecteaza. Singura
+   comanda permisa de server va fi EXIT.
+
+Comenzi permise (de la STDIN in client):
+  TRANSFER ID_CONT X  - Transfera X u.m. catre contul ID_CONT
+  LIST                 - Afiseaza toate conturile cu balanta si stare
+  EXIT                 - Inchide clientul curent (trece in OFFLINE)
+
+Rezultate TRANSFER:
+  - Ai transferat %d u.m. catre contul %d. Noua ta balanta este %d.
+  - Balanta ta (%d) este mai mica decat suma ce se doreste a fi transferata.
+  - Contul catre care doresti sa transferi (%d) nu exista.
+
+Exemplu LIST:
+  CONT BALANTA STARE
+  50633 100 ONLINE
+  60010 150 ONLINE
+  12345 50 OFFLINE
+
+================================================================================
+SUBIECTUL 3 (Lab 7 - TCP Banking cu Multiplexare)
+================================================================================
+
+ENUNT:
+------
+Sa se implementeze o aplicatie client-server folosind TCP, pentru simularea
+unei aplicatii bancare simple. In aceasta aplicatie:
+
+1. Serverul va permite conectarea unui numar variabil de clienti, care pot
+   trimite oricand comenzi pentru care vor vizualiza un mesaj de confirmare;
+2. Clientii vor fi identificati prin numarul intreg asociat file descriptorului
+   primit de socket-ul clientului in server;
+3. Fiecare client va avea initial un sold egal cu 100 de unitati monetare si
+   i se va asocia o stare (conectat/deconectat);
+4. Serverul va asculta pe toate adresele IP si va fi pornit cu:
+   ./server PORT_ASCULTARE
+5. Clientul va fi pornit cu: ./client IP_SERVER PORT_SERVER
+6. La pornire, fiecare client va afisa ID-ul sau in cadrul aplicatiei;
+7. Toti clientii se vor inchide in cazul in care serverul se deconecteaza.
+   Singura comanda permisa de server va fi EXIT.
+
+Comenzi permise (de la STDIN in client):
+  TRANSFER ID_CONT X  - Transfera X u.m. catre contul ID_CONT
+  LIST                 - Afiseaza toate conturile cu balanta si stare
+  EXIT                 - Inchide clientul curent (trece in OFFLINE)
+
+Rezultate TRANSFER:
+  - Ai transferat %d u.m. catre contul %d. Noua ta balanta este %d.
+  - Balanta ta (%d) este mai mica decat suma ce se doreste a fi transferata.
+  - Contul catre care doresti sa transferi (%d) nu exista.
+
+Atentie! Implementarea trebuie sa faca separarea corecta a mesajelor
+(send_all/recv_all) si sa foloseasca in mod corect API-ul pentru socketi TCP.
+
+Exemplu de rulare:
+[Server] PORNESTE
+[Client1] PORNESTE
+[Client1] > Bun venit. Ai ID-ul 3.
+[Client2] PORNESTE
+[Client2] > Bun venit. Ai ID-ul 4.
+[Client2] < TRANSFER 3 10
+[Client2] > Ai transferat 10 u.m. catre contul 3. Noua ta balanta este 90.
+[Client2] < LIST
+[Client2] > CONT BALANTA STARE
+[Client2] > 3 110 ONLINE
+[Client2] > 4 90 ONLINE
+[Client1] < EXIT
+[Client1] SE INCHIDE
+[Server] < EXIT
+[Client2] SE INCHIDE
+[Server] SE INCHIDE
+
+================================================================================
+SUBIECTUL 4 (Lab 8 - TCP Throughput Meter cu Timerfd)
+================================================================================
+
+ENUNT:
+------
+Sa se implementeze o aplicatie client-server folosind TCP si multiplexare I/O,
+pentru masurarea vitezei de transfer (throughput). In aceasta aplicatie:
+
+1. Serverul va asculta pe toate adresele IP si va fi pornit cu:
+   ./server PORT_ASCULTARE
+2. Serverul va accepta un singur client;
+3. Clientul va fi pornit cu: ./client IP_SERVER PORT_SERVER DURATA_SECUNDE
+4. Clientul va trimite flux continuu de date (buffer de 4096 bytes) catre
+   server timp de DURATA_SECUNDE secunde, apoi se va opri;
+5. Serverul va folosi un timer (prin API-ul timerfd) care expira la fiecare
+   1 secunda;
+6. Serverul va folosi multiplexare I/O (poll) pentru a citi simultan de pe
+   socketul clientului, de pe timerfd si de la STDIN;
+7. La fiecare expirare a timer-ului, serverul va afisa:
+   [t=%d] Throughput: %.2f Mbps
+8. Formula: (octeti_primiti_in_ultima_secunda * 8) / 1000000.0
+9. Cand clientul inchide conexiunea, serverul afiseaza throughput-ul mediu;
+10. Comanda EXIT de la STDIN opreste serverul fortat.
+
+Atentie! Implementarea trebuie sa foloseasca in mod corect API-ul pentru
+socketi TCP, multiplexare cu poll si API-ul timerfd.
+
+Exemplu de rulare:
+[Server] ./server 5001
+[Server] Astept client...
+[Client] ./client 127.0.0.1 5001 5
+[Server] Client conectat.
+[Server] [t=1] Throughput: 850.32 Mbps
+[Server] [t=2] Throughput: 920.15 Mbps
+[Server] [t=3] Throughput: 905.44 Mbps
+[Server] [t=4] Throughput: 912.00 Mbps
+[Server] [t=5] Throughput: 890.22 Mbps
+[Server] Throughput mediu: 895.63 Mbps
+
+================================================================================
+SUBIECTUL 5 (Lab 9 - Client HTTP)
+================================================================================
+
+ENUNT:
+------
+Sa se implementeze un client HTTP in C care utilizeaza API-ul REST al unui
+server pentru a se autentifica, a accesa o resursa privata si a se deconecta.
+
+1. Se va folosi scheletul de laborator cu functiile open_connection,
+   send_to_server, receive_from_server, compute_get_request,
+   compute_post_request;
+2. Serverul se afla la adresa IP 3.248.203.233 pe portul 8080;
+3. Clientul va efectua urmatoarele operatii in ordine:
+   a. POST la /api/v1/auth/login cu datele
+      username=student&password=student
+      (format application/x-www-form-urlencoded).
+      Va parsa raspunsul pentru a extrage cookie-ul din Set-Cookie;
+   b. GET la /api/v1/weather/key cu cookie-ul obtinut.
+      Va afisa raspunsul;
+   c. GET la /api/v1/auth/logout cu cookie-ul obtinut, pentru delogare;
+4. Fiecare cerere se face pe o conexiune noua;
+5. Programul va afisa la STDOUT raspunsul complet de la fiecare pas;
+6. Memoria va fi corect gestionata (free pe mesajele si raspunsurile
+   alocate dinamic).
+
+Atentie! Implementarea trebuie sa genereze manual cererile HTTP conform
+RFC-ului, folosind functiile din requests.c completate corect.
